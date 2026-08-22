@@ -79,7 +79,7 @@ Format:
     }
 
     const completion = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+      model: "openai/gpt-oss-20b",
       messages: [
         {
           role: "system",
@@ -92,7 +92,7 @@ Format:
         },
       ],
       temperature: 0.7,
-      max_tokens: 1200,
+      max_tokens: 2000,
     });
 
     let response = completion.choices[0].message.content.trim();

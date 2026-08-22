@@ -262,9 +262,10 @@ Return EXACTLY this JSON structure.
   "safety": []
 }
 `;
-
+console.log("Sending itinerary prompt to Groq...");
     const completion = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+      model: "openai/gpt-oss-20b",
+      
       messages: [
         {
           role: "system",
@@ -277,7 +278,7 @@ Return EXACTLY this JSON structure.
         },
       ],
       temperature: 0.7,
-      max_tokens: 2500,
+      max_tokens: 6000,
     });
 
     let response = completion.choices[0].message.content.trim();
