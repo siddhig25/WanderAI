@@ -9,6 +9,12 @@ const chatWithTrip = async (req, res) => {
   try {
     const { itinerary, question } = req.body;
 
+    if (!itinerary || !question) {
+      return res.status(400).json({
+        message: "Itinerary and question are required.",
+      });
+    }
+
     const lowerQuestion = question.toLowerCase();
 
     const isModification =
@@ -23,17 +29,11 @@ const chatWithTrip = async (req, res) => {
       lowerQuestion.includes("delete") ||
       lowerQuestion.includes("skip");
 
-    if (!itinerary || !question) {
-      return res.status(400).json({
-        message: "Itinerary and question are required.",
-      });
-    }
     let prompt;
+
     if (isModification) {
       prompt = `
 You are WanderAI's AI Travel Assistant and itinerary editor.
-
-You are given the user's CURRENT itinerary and a USER REQUEST.
 
 CURRENT ITINERARY:
 ${JSON.stringify(itinerary, null, 2)}
@@ -41,50 +41,23 @@ ${JSON.stringify(itinerary, null, 2)}
 USER REQUEST:
 "${question}"
 
-Your job is to modify the itinerary according to the user's request.
+Modify the itinerary according to the user's request.
 
 IMPORTANT RULES:
 
-1. Understand the user's request precisely before modifying anything.
-
-2. Modify ONLY what the user requested.
-   Do NOT unnecessarily change unrelated days, activities, hotels, restaurants, budget, or other information.
-
-3. If the user asks to CANCEL, DELETE, REMOVE, or SKIP an entire day:
-   - Remove that day completely from the "days" array.
-   - Do not leave an empty day.
-   - Renumber the remaining days sequentially starting from Day 1.
-   - Update tripStats.days to match the new number of days.
-   - Preserve the activities of the remaining days unless the user specifically asks you to change them.
-
-4. If the user asks to remove an activity:
-   - Remove only that activity.
-   - Keep the other activities unchanged.
-
-5. If the user asks to replace something:
-   - Replace only the requested item.
-
-6. If the user asks to add something:
-   - Add it to the appropriate day or section.
-   - Do not remove existing information unless requested.
-
-7. If the user asks to change a day:
-   - Modify only that day's requested content.
-
-8. If the user asks to change the budget:
-   - Update only the affected budget information and keep the itinerary otherwise unchanged unless necessary.
-
-9. If the user's request is ambiguous, do NOT invent a major change.
-   Explain the ambiguity in "reply" and return the itinerary unchanged.
-
-10. Preserve the existing JSON structure exactly.
-
-11. Return the COMPLETE updated itinerary in "updatedItinerary", not just the changed portion.
-
-12. Return ONLY valid JSON.
-   Do NOT use Markdown.
-   Do NOT use code fences.
-   Do NOT write anything before or after the JSON.
+1. Modify ONLY what the user requested.
+2. Do not unnecessarily change unrelated information.
+3. If the user asks to cancel, delete, remove, or skip an entire day:
+   - Remove that day completely.
+   - Renumber the remaining days sequentially.
+   - Update tripStats.days.
+4. If the user asks to remove an activity, remove only that activity.
+5. If the user asks to replace something, replace only that item.
+6. If the user asks to add something, add it without removing unrelated information.
+7. Preserve the existing itinerary structure.
+8. Return the COMPLETE updated itinerary.
+9. Return ONLY valid JSON.
+10. Do not use Markdown or code fences.
 
 Return exactly:
 
@@ -93,11 +66,7 @@ Return exactly:
   "updatedItinerary": {
     "destination": "...",
     "overview": "...",
-    "tripStats": {
-      "days": 0,
-      "travelers": 0,
-      "style": "..."
-    },
+    "tripStats": {},
     "budgetAlert": "...",
     "days": [],
     "hotels": [],
@@ -112,6 +81,48 @@ Return exactly:
   }
 }
 `;
+    } else {
+      prompt = `
+You are WanderAI's intelligent AI Travel Assistant.
+
+You are given the user's CURRENT ITINERARY and a TRAVEL QUESTION.
+
+CURRENT ITINERARY:
+${JSON.stringify(itinerary, null, 2)}
+
+USER QUESTION:
+"${question}"
+
+Answer the user's travel-related question clearly and helpfully.
+
+Examples of questions you should answer:
+- What food should I try?
+- What is the best time to visit?
+- How should I travel around the city?
+- What should I pack?
+- Is this destination safe?
+- What are the famous places nearby?
+- What local customs should I know?
+- How much money should I carry?
+- What are good alternatives to this activity?
+
+IMPORTANT:
+
+1. This is a travel question, NOT an itinerary modification.
+2. Do NOT modify the itinerary.
+3. Do NOT invent an updated itinerary.
+4. Give a useful, natural-language answer.
+5. Use the current itinerary and destination as context.
+6. Return ONLY valid JSON.
+7. Do not use Markdown code fences.
+
+Return exactly:
+
+{
+  "reply": "Your helpful travel answer here.",
+  "updatedItinerary": null
+}
+`;
     }
 
     const completion = await groq.chat.completions.create({
@@ -120,7 +131,7 @@ Return exactly:
         {
           role: "system",
           content:
-            "You are an intelligent AI travel assistant helping users improve and understand their itinerary.",
+            "You are WanderAI's intelligent AI travel assistant. Help users with travel questions and itinerary modifications.",
         },
         {
           role: "user",
@@ -128,14 +139,15 @@ Return exactly:
         },
       ],
       temperature: 0.7,
-      max_tokens: 2000,
+      max_tokens: 3000,
     });
 
     let response = completion.choices[0].message.content.trim();
 
-    response = response.replace(/```json/g, "");
-    response = response.replace(/```/g, "");
-    response = response.trim();
+    response = response
+      .replace(/```json/g, "")
+      .replace(/```/g, "")
+      .trim();
 
     const parsed = JSON.parse(response);
 
@@ -144,7 +156,7 @@ Return exactly:
       updatedItinerary: parsed.updatedItinerary || null,
     });
   } catch (error) {
-    console.error(error);
+    console.error("AI CHAT ERROR:", error);
 
     res.status(500).json({
       message: "Failed to get AI response.",

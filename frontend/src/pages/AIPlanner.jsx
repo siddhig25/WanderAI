@@ -836,6 +836,7 @@ function AIPlanner() {
             <AIChat
               itinerary={itinerary}
               setItinerary={setItinerary}
+              itineraryRef={itineraryRef}
               fadeIn={fadeIn}
             />
             <div className="h-5 sm:h-6 lg:h-7"></div>

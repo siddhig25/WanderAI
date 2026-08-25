@@ -1,7 +1,7 @@
 import { useState } from "react";
 import axios from "axios";
 
-function AIChat({ itinerary, setItinerary }) {
+function AIChat({ itinerary, setItinerary, itineraryRef }) {
   const [question, setQuestion] = useState("");
   const [reply, setReply] = useState("");
   const [loading, setLoading] = useState(false);
@@ -13,29 +13,57 @@ function AIChat({ itinerary, setItinerary }) {
 
     try {
       setLoading(true);
+      setReply("");
+      setUpdatedItinerary(null);
+      setApplied(false);
 
       const token = localStorage.getItem("token");
 
-    const res = await axios.post(
-  `${import.meta.env.VITE_API_URL}/api/chat`,
-  {
-    itinerary,
-    question,
-  },
+      const res = await axios.post(
+        `${import.meta.env.VITE_API_URL}/api/chat`,
+        {
+          itinerary,
+          question,
+        },
         {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        },
       );
 
-      setReply(res.data.reply);
-      setUpdatedItinerary(res.data.updatedItinerary);
-    } catch (err) {
-      alert(err.response?.data?.message || "Failed to contact AI.");
-    }
+      setReply(res.data.reply || "I couldn't generate a response.");
 
-    setLoading(false);
+      if (res.data.updatedItinerary) {
+        setUpdatedItinerary(res.data.updatedItinerary);
+      } else {
+        setUpdatedItinerary(null);
+      }
+    } catch (err) {
+      console.error("AI Chat Error:", err);
+
+      setReply(
+        err.response?.data?.message ||
+          "Failed to contact WanderAI. Please try again.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const applyChanges = () => {
+    if (!updatedItinerary) return;
+
+    setItinerary(updatedItinerary);
+    setUpdatedItinerary(null);
+    setApplied(true);
+
+    setTimeout(() => {
+      itineraryRef?.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 200);
   };
 
   return (
@@ -58,7 +86,7 @@ function AIChat({ itinerary, setItinerary }) {
           backdrop-blur-lg
           shadow-xl
           lg:relative
-        lg:left-40
+          lg:left-40
         "
       >
         {/* Heading */}
@@ -74,7 +102,7 @@ function AIChat({ itinerary, setItinerary }) {
             </h2>
 
             <p className="text-sm sm:text-base text-gray-500 mt-1">
-              Modify your itinerary or ask travel questions.
+              Ask travel questions or modify your itinerary.
             </p>
           </div>
         </div>
@@ -85,7 +113,7 @@ function AIChat({ itinerary, setItinerary }) {
           rows={4}
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          placeholder="Replace your days here....Example: Can you replace Day 2 with a beach day?"
+          placeholder="Ask anything about your trip... Example: What food should I try?"
           className="
             w-full
             border
@@ -100,9 +128,11 @@ function AIChat({ itinerary, setItinerary }) {
           "
         />
 
+        {/* Ask Button */}
+
         <button
           onClick={askAI}
-          disabled={loading}
+          disabled={loading || !question.trim()}
           className="
             mt-6
             w-full
@@ -115,6 +145,9 @@ function AIChat({ itinerary, setItinerary }) {
             font-semibold
             hover:scale-105
             transition
+            disabled:opacity-50
+            disabled:cursor-not-allowed
+            disabled:hover:scale-100
           "
         >
           {loading ? "Thinking..." : "Ask AI ✨"}
@@ -199,20 +232,11 @@ function AIChat({ itinerary, setItinerary }) {
               </div>
             </div>
 
+            {/* Apply Changes */}
+
             <div className="mt-8 flex justify-center sm:justify-end">
               <button
-                onClick={() => {
-                  setItinerary(updatedItinerary);
-                  setUpdatedItinerary(null);
-                  setApplied(true);
-
-                  setTimeout(() => {
-                    itineraryRef.current?.scrollIntoView({
-                      behavior: "smooth",
-                      block: "start",
-                    });
-                  }, 200);
-                }}
+                onClick={applyChanges}
                 className="
                   w-full
                   sm:w-auto
@@ -233,6 +257,14 @@ function AIChat({ itinerary, setItinerary }) {
                 Apply Changes
               </button>
             </div>
+          </div>
+        )}
+
+        {/* Applied Message */}
+
+        {applied && (
+          <div className="mt-6 p-4 rounded-2xl bg-green-50 border border-green-200 text-green-700 text-center font-medium">
+            ✅ Changes applied successfully!
           </div>
         )}
       </div>

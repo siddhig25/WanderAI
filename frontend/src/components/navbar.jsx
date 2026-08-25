@@ -2,8 +2,6 @@ import { Link } from "react-router-dom";
 import { useState } from "react";
 import axios from "axios";
 
-
-
 function Navbar() {
   const [showLogin, setShowLogin] = useState(false);
   const [email, setEmail] = useState("");
@@ -14,13 +12,20 @@ function Navbar() {
   const [isLoggedIn, setIsLoggedIn] = useState(
     localStorage.getItem("token") !== null,
   );
-
   const handleLogin = async () => {
+    if (!email || !password) {
+      alert("Please enter your email and password.");
+      return;
+    }
+
     try {
-      const res = await axios.post("http://localhost:5000/api/auth/login", {
-        email,
-        password,
-      });
+      const res = await axios.post(
+        `${import.meta.env.VITE_API_URL}/api/auth/login`,
+        {
+          email,
+          password,
+        },
+      );
 
       localStorage.setItem("token", res.data.token);
       localStorage.setItem("user", JSON.stringify(res.data.user));
@@ -35,10 +40,11 @@ function Navbar() {
         setShowLogin(false);
       }, 2000);
     } catch (error) {
+      console.error("Login error:", error);
+
       alert(error.response?.data?.message || "Invalid email or password");
     }
   };
-
   const handleGoogleLogin = async () => {
     try {
       const result = await signInWithPopup(auth, provider);
@@ -215,8 +221,8 @@ text-white
       {/* Mobile Menu  */}
 
       {menuOpen && (
-  <div
-    className="
+        <div
+          className="
       fixed
       top-20
       left-0
@@ -227,12 +233,12 @@ text-white
       backdrop-blur-xl
       shadow-2xl
     "
-  >
-    <div className="flex flex-col px-6 py-6">
-      <Link
-        to="/Traveldestinations"
-        onClick={() => setMenuOpen(false)}
-        className="
+        >
+          <div className="flex flex-col px-6 py-6">
+            <Link
+              to="/Traveldestinations"
+              onClick={() => setMenuOpen(false)}
+              className="
           py-4
           text-white
           text-base
@@ -240,14 +246,14 @@ text-white
           border-b
           border-white/10
         "
-      >
-        Destinations
-      </Link>
+            >
+              Destinations
+            </Link>
 
-      <Link
-        to="/aiplanner"
-        onClick={() => setMenuOpen(false)}
-        className="
+            <Link
+              to="/aiplanner"
+              onClick={() => setMenuOpen(false)}
+              className="
           py-4
           text-white
           text-base
@@ -255,14 +261,14 @@ text-white
           border-b
           border-white/10
         "
-      >
-        AI Planner
-      </Link>
+            >
+              AI Planner
+            </Link>
 
-      <Link
-        to="/my-trips"
-        onClick={() => setMenuOpen(false)}
-        className="
+            <Link
+              to="/my-trips"
+              onClick={() => setMenuOpen(false)}
+              className="
           py-4
           text-white
           text-base
@@ -270,17 +276,17 @@ text-white
           border-b
           border-white/10
         "
-      >
-        My Trips
-      </Link>
+            >
+              My Trips
+            </Link>
 
-      {isLoggedIn ? (
-        <button
-          onClick={() => {
-            handleLogout();
-            setMenuOpen(false);
-          }}
-          className="
+            {isLoggedIn ? (
+              <button
+                onClick={() => {
+                  handleLogout();
+                  setMenuOpen(false);
+                }}
+                className="
             mt-6
             w-full
             py-3
@@ -293,16 +299,16 @@ text-white
             hover:text-black
             transition
           "
-        >
-          Logout
-        </button>
-      ) : (
-        <button
-          onClick={() => {
-            setShowLogin(true);
-            setMenuOpen(false);
-          }}
-          className="
+              >
+                Logout
+              </button>
+            ) : (
+              <button
+                onClick={() => {
+                  setShowLogin(true);
+                  setMenuOpen(false);
+                }}
+                className="
             mt-6
             w-full
             py-3
@@ -315,13 +321,13 @@ text-white
             hover:text-black
             transition
           "
-        >
-          Login
-        </button>
+              >
+                Login
+              </button>
+            )}
+          </div>
+        </div>
       )}
-    </div>
-  </div>
-)}
 
       {/* Success Popup */}
 
