@@ -16,12 +16,12 @@ function AIChat({ itinerary, setItinerary }) {
 
       const token = localStorage.getItem("token");
 
-      const res = await axios.post(
-        "http://localhost:5000/api/chat",
-        {
-          itinerary,
-          question,
-        },
+    const res = await axios.post(
+  `${import.meta.env.VITE_API_URL}/api/chat`,
+  {
+    itinerary,
+    question,
+  },
         {
           headers: {
             Authorization: `Bearer ${token}`,

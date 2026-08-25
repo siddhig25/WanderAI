@@ -80,7 +80,7 @@ function AIPlanner() {
       setLoading(true);
 
       const res = await axios.post(
-        "http://localhost:5000/api/ai/generate",
+        `${import.meta.env.VITE_API_URL}/api/ai/generate`,
         {
           destination,
           days,

@@ -18,11 +18,14 @@ function MyTrips() {
 
   const fetchTrips = async () => {
     try {
-      const res = await axios.get("http://localhost:5000/api/trips", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      const res = await axios.get(
+        `${import.meta.env.VITE_API_URL}/api/trips`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
       setTrips(res.data);
     } catch (err) {
@@ -46,11 +49,14 @@ function MyTrips() {
     if (!result.isConfirmed) return;
 
     try {
-      await axios.delete(`http://localhost:5000/api/trips/${id}`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+      await axios.delete(
+        `${import.meta.env.VITE_API_URL}/api/trips/${id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
       setTrips(trips.filter((trip) => trip._id !== id));
 
