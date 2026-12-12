@@ -40,11 +40,21 @@ const getTrips = async (req, res) => {
 };
 
 // Delete Trip
+
 const deleteTrip = async (req, res) => {
   try {
-    await Trip.findByIdAndDelete(req.params.id);
+    const deletedTrip = await Trip.findOneAndDelete({
+      _id: req.params.id,
+      user: req.user.id,
+    });
 
-    res.json({
+    if (!deletedTrip) {
+      return res.status(404).json({
+        message: "Trip not found or you are not authorized to delete it.",
+      });
+    }
+
+    res.status(200).json({
       message: "Trip deleted successfully.",
     });
   } catch (error) {

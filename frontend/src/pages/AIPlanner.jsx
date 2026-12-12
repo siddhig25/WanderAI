@@ -183,7 +183,7 @@ function AIPlanner() {
       const token = localStorage.getItem("token");
 
       await axios.post(
-        "http://localhost:5000/api/trips",
+       `${import.meta.env.VITE_API_URL}/api/trips`,
         {
           destination: itinerary.destination,
           itinerary: itinerary,

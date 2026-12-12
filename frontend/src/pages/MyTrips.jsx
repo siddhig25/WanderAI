@@ -8,6 +8,9 @@ import Footer from "../components/Footer";
 
 function MyTrips() {
   const [trips, setTrips] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const navigate = useNavigate();
 
   const token = localStorage.getItem("token");
@@ -18,18 +21,18 @@ function MyTrips() {
 
   const fetchTrips = async () => {
     try {
-      const res = await axios.get(
-        `${import.meta.env.VITE_API_URL}/api/trips`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const res = await axios.get(`${import.meta.env.VITE_API_URL}/api/trips`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       setTrips(res.data);
     } catch (err) {
-      console.log(err);
+      console.log("Error fetching trips : ", err);
+      setError("Unable to load your trips.Please try again");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -49,14 +52,11 @@ function MyTrips() {
     if (!result.isConfirmed) return;
 
     try {
-      await axios.delete(
-        `${import.meta.env.VITE_API_URL}/api/trips/${id}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      await axios.delete(`${import.meta.env.VITE_API_URL}/api/trips/${id}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       setTrips(trips.filter((trip) => trip._id !== id));
 
@@ -76,6 +76,10 @@ function MyTrips() {
       });
     }
   };
+
+  const filteredTrips = trips.filter((trip) =>
+    trip.destination.toLowerCase().includes(searchTerm.toLowerCase().trim()),
+  );
 
   return (
     <>
@@ -141,9 +145,33 @@ function MyTrips() {
 
           <div className="h-6 sm:h-8 lg:h-10"></div>
 
-          {/* Empty State */}
+          <div
+            className="lg:relative
+              lg:left-135 max-w-md mx-auto mb-10"
+          >
+            <input
+              type="text"
+              placeholder="Search your saved trips...."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full px-5 py-3 rounded-full border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-400"
+            />
+          </div>
 
-          {trips.length === 0 ? (
+          <div className="h-4"></div>
+          {/* Empty State */}
+          <div className="h-4"></div>
+          {loading ? (
+            <p
+              className="lg:relative
+              lg:left-170  "
+            >
+              Loading your trips...
+            </p>
+          ) : error ? (
+            <p className=" lg:relative
+              lg:left-28 text-center text-red-500">{error}</p>
+          ) : trips.length === 0 ? (
             <div
               className="
               bg-white
@@ -169,11 +197,24 @@ function MyTrips() {
                 className="text-2xl sm:text-3xl font-bold mb-4 
         "
               >
-                No Trips Saved Yet
+                No Trips Saved!
               </h2>
 
               <p className="text-gray-500 text-base sm:text-lg">
-                Generate your first itinerary and save it here.
+                Generate your first trip.
+              </p>
+            </div>
+          ) : filteredTrips.length === 0 ? (
+            <div
+              className="lg:relative
+              lg:left-32 text-center py-14"
+            >
+              <div className="text-5xl mb-6">🔍</div>
+              <h2 className="text-2xl font-bold mb-4">
+                No Matching Trips Found!
+              </h2>
+              <p className="text-gray-500">
+                Try searching for another destination.
               </p>
             </div>
           ) : (
@@ -186,7 +227,7 @@ function MyTrips() {
               lg:gap-8
             "
             >
-              {trips.map((trip) => (
+              {filteredTrips.map((trip) => (
                 <div
                   key={trip._id}
                   className="

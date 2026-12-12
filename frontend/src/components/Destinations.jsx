@@ -126,12 +126,14 @@ export default Destinations;*/
 
 import { Link } from "react-router-dom";
 
+
 import dubai from "../assets/dubai.avif";
 import maldives from "../assets/maldives.avif";
 import iceland from "../assets/iceland.avif";
 import santorini from "../assets/santorini.avif";
 
 function Destinations() {
+  
   const destinations = [
     {
       image: dubai,
@@ -168,7 +170,7 @@ function Destinations() {
     <section className="bg-white py-16 sm:py-20 lg:py-32">
       <div className="w-full px-4 sm:px-6 md:px-8 lg:px-20">
         {/* Heading */}
-
+        
         <div className="max-w-7xl mx-auto mb-12 sm:mb-16 lg:mb-24 text-center">
           <p
             className="relative

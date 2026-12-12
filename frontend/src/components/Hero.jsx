@@ -40,7 +40,7 @@ function Hero() {
 
         {/* Main Heading */}
         <h1 className="text-white text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-semibold leading-[1.1] tracking-tight max-w-5xl">
-          Travel.
+          Travel
           <br />
           Reimagined.
         </h1>

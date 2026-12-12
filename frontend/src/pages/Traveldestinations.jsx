@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
 
 import Navbar from "../components/navbar";
 import Footer from "../components/Footer";
@@ -81,25 +82,52 @@ function Traveldestinations() {
   const [search, setSearch] = useState("");
   const navigate = useNavigate();
 
+
+
+  const destinationRoutes = {
+  tokyo: "/tokyo",
+  japan: "/tokyo",
+
+  paris: "/paris",
+  france: "/paris",
+
+  bali: "/bali",
+  indonesia: "/bali",
+
+  dubai: "/dubai",
+  uae: "/dubai",
+
+  maldives: "/maldives",
+
+  iceland: "/iceland",
+
+  santorini: "/santorini",
+  greece: "/santorini",
+};
   const handleSearch = () => {
     const value = search.toLowerCase().trim();
 
-    if (value.includes("tokyo") || value.includes("japan")) {
-      navigate("/tokyo");
-    } else if (value.includes("paris") || value.includes("france")) {
-      navigate("/paris");
-    } else if (value.includes("bali") || value.includes("indonesia")) {
-      navigate("/bali");
-    } else if (value.includes("dubai")) {
-      navigate("/dubai");
-    } else if (value.includes("maldives")) {
-      navigate("/maldives");
-    } else if (value.includes("iceland")) {
-      navigate("/iceland");
-    } else if (value.includes("santorini")) {
-      navigate("/santorini");
+    if (!value) {
+      Swal.fire({
+        icon: "warning",
+        title: "Oops!",
+        text: "Please enter a destination!",
+        confirmButtonText: "Okay",
+      });
+      return;
+    }
+
+    const route = destinationRoutes[value];
+
+    if (route) {
+  navigate(route);
     } else {
-      alert("Destination not found!");
+      Swal.fire({
+        icon: "error",
+        title: "Destination Not Found",
+        text: "We couldn't find this destination. Please try another one!",
+        confirmButtonText: "Try Again",
+      });
     }
   };
   return (
@@ -422,10 +450,8 @@ function Traveldestinations() {
       {/* DESTINATION GRID */}
 
       <section className="lg:bg-blue-100 py-20 lg:py-40">
-       
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
           {/* Heading */}
-          
 
           <div className="text-center mb-16 lg:mb-32">
             <p className="text-purple-600 font-semibold text-base sm:text-lg mb-5 lg:relative lg:left-25">
@@ -451,7 +477,6 @@ function Traveldestinations() {
     lg:left-23
   "
           >
-            
             {destinations.map((destination, index) => (
               <div
                 key={index}
@@ -471,7 +496,6 @@ function Traveldestinations() {
         mb-10 sm:mb-12 lg:mb-12
       "
               >
-                
                 <div
                   className="
           grid

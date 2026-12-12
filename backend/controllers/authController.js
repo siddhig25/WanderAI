@@ -2,9 +2,8 @@ const User = require("../models/user");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
-// =========================
 // SIGNUP
-// =========================
+
 const signup = async (req, res) => {
   try {
     const { name, email, password } = req.body;
@@ -36,13 +35,9 @@ const signup = async (req, res) => {
     });
 
     // Generate JWT
-    const token = jwt.sign(
-      { id: user._id },
-      process.env.JWT_SECRET,
-      {
-        expiresIn: "7d",
-      }
-    );
+    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+      expiresIn: "7d",
+    });
 
     // Don't send password back to frontend
     const userResponse = {
@@ -72,9 +67,8 @@ const signup = async (req, res) => {
   }
 };
 
-// =========================
 // LOGIN
-// =========================
+
 const login = async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -96,10 +90,7 @@ const login = async (req, res) => {
     }
 
     // Compare password
-    const isMatch = await bcrypt.compare(
-      password,
-      user.password
-    );
+    const isMatch = await bcrypt.compare(password, user.password);
 
     if (!isMatch) {
       return res.status(401).json({
@@ -108,13 +99,9 @@ const login = async (req, res) => {
     }
 
     // Generate JWT
-    const token = jwt.sign(
-      { id: user._id },
-      process.env.JWT_SECRET,
-      {
-        expiresIn: "7d",
-      }
-    );
+    const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, {
+      expiresIn: "7d",
+    });
 
     // Don't send password back to frontend
     const userResponse = {
